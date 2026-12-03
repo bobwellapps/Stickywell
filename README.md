@@ -11,7 +11,7 @@ Type a note, drag it where you want it, and it will still be there next time.
 
 - As many notes as you like, in six colours
 - Drag notes anywhere, resize them, and keep any note on top
-- Move selected text from one note to another
+- Move selected text from one note to another or move to a new note
 - Everything is saved automatically and comes back where you left it, on either monitor
 - Hide and show all notes with one click from the tray icon
 - Optional tray icon and taskbar icon, so it can run quietly in the background with nothing showing
