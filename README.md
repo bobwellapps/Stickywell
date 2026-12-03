@@ -11,6 +11,7 @@ Type a note, drag it where you want it, and it will still be there next time.
 
 - As many notes as you like, in six colours
 - Drag notes anywhere, resize them, and keep any note on top
+- Move selected text from one note to another
 - Everything is saved automatically and comes back where you left it, on either monitor
 - Hide and show all notes with one click from the tray icon
 - Optional tray icon and taskbar icon, so it can run quietly in the background with nothing showing
@@ -58,6 +59,7 @@ menu entry is in `packaging/stickywell.desktop`.
 | Add a note | Click `+` on any note, or press Ctrl+N |
 | Change a note's colour | Click the colour square |
 | Keep a note above other windows | Click the pin |
+| Move text to another note | Select it, right-click, then Move Selection to, and pick a note (or New Note) |
 | Delete a note | Click `✕`, then Delete |
 | Delete all notes | `☰` menu → Clear All Notes… (asks first and saves a backup copy) |
 | Get cleared notes back | Undo, straight after clearing, or `☰` menu → Restore Cleared Notes |
