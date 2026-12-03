@@ -29,7 +29,7 @@ from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer, pyqtSlot
 from PyQt6.QtDBus import QDBus, QDBusConnection, QDBusMessage, QDBusVariant
 from PyQt6.QtGui import (
     QAction, QColor, QCursor, QFont, QFontMetrics, QGuiApplication, QIcon, QPainter, QPainterPath,
-    QPalette, QPen, QPixmap, QTextDocument,
+    QPalette, QPen, QPixmap, QTextCursor, QTextDocument,
 )
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (
@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
 
 APP_NAME = "Stickywell"
 APP_ID = "stickywell"
-VERSION = "1.2"
+VERSION = "1.3"
 
 COLOURS = {
     "Yellow": "#fff3a3",
@@ -813,6 +813,8 @@ class Note(QWidget):
         self.editor.setPlaceholderText("Type a note…")
         self.editor.setPlainText(str(data.get("text", "")))
         self.editor.textChanged.connect(manager.schedule_save)
+        self.editor.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.editor.customContextMenuRequested.connect(self._editor_menu)
 
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
@@ -899,6 +901,45 @@ class Note(QWidget):
                 self.move(rect.topLeft())
                 return
         self.move(self.manager.next_position())
+
+    def preview(self):
+        for line in self.editor.toPlainText().splitlines():
+            if line.strip():
+                line = line.strip()
+                return line if len(line) <= 30 else line[:29] + "\u2026"
+        return "Empty note"
+
+    def _editor_menu(self, pos):
+        menu = self.editor.createStandardContextMenu()
+        if self.editor.textCursor().hasSelection():
+            menu.addSeparator()
+            move = menu.addMenu("Move Selection to")
+            for note in self.manager.notes:
+                if note is not self:
+                    move.addAction(swatch(COLOURS[note.colour]), note.preview(),
+                                   lambda _=False, n=note: self.move_selection(n))
+            move.addSeparator()
+            move.addAction("New Note", lambda _=False: self.move_selection(None))
+        menu.exec(self.editor.mapToGlobal(pos))
+
+    def move_selection(self, target):
+        cursor = self.editor.textCursor()
+        text = cursor.selection().toPlainText()
+        if not text:
+            return
+        if target is None:
+            self.manager.new_note(self)
+            target = self.manager.notes[-1]
+        target.append_text(text)
+        cursor.removeSelectedText()
+
+    def append_text(self, text):
+        cursor = QTextCursor(self.editor.document())
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        if self.editor.toPlainText().strip():
+            text = "\n" + text
+        cursor.insertText(text)
+        self.raise_()
 
     def set_colour(self, name):
         self.colour = name
