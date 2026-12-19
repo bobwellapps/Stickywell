@@ -29,7 +29,7 @@ from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer, pyqtSlot
 from PyQt6.QtDBus import QDBus, QDBusConnection, QDBusMessage, QDBusVariant
 from PyQt6.QtGui import (
     QAction, QColor, QCursor, QFont, QFontMetrics, QGuiApplication, QIcon, QPainter, QPainterPath,
-    QPalette, QPen, QPixmap, QTextCursor, QTextDocument,
+    QPalette, QPen, QPixmap, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QTextDocument,
 )
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import (
@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
 
 APP_NAME = "Stickywell"
 APP_ID = "stickywell"
-VERSION = "1.3"
+VERSION = "1.4"
 
 COLOURS = {
     "Yellow": "#fff3a3",
@@ -736,6 +736,132 @@ class Header(QWidget):
                 handle.startSystemMove()
 
 
+BOX = "\u2610 "
+TICKED = "\u2611 "
+
+
+def is_item(text):
+    return text.startswith(BOX) or text.startswith(TICKED)
+
+
+class TickedLines(QSyntaxHighlighter):
+    def highlightBlock(self, text):
+        if text.startswith(TICKED):
+            done = QTextCharFormat()
+            done.setFontStrikeOut(True)
+            done.setForeground(QColor("#7a7a7a"))
+            self.setFormat(len(TICKED), len(text) - len(TICKED), done)
+
+
+class NoteEditor(QTextEdit):
+    """Plain-text note with checklist lines: a ☐ or ☑ at the start of a line."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setAcceptRichText(False)
+        self.viewport().setMouseTracking(True)
+        self.highlighter = TickedLines(self.document())
+
+    def _box_at(self, pos):
+        cursor = self.cursorForPosition(pos)
+        block = cursor.block()
+        if not is_item(block.text()):
+            return None
+        start = QTextCursor(block)
+        end = QTextCursor(block)
+        end.setPosition(block.position() + 1)
+        left, right = self.cursorRect(start).left(), self.cursorRect(end).right()
+        line = self.cursorRect(start)
+        if left - 3 <= pos.x() <= right + 3 and line.top() <= pos.y() <= line.bottom():
+            return block
+        return None
+
+    def mousePressEvent(self, event):
+        block = self._box_at(event.position().toPoint())
+        if block and event.button() == Qt.MouseButton.LeftButton:
+            cursor = QTextCursor(block)
+            cursor.setPosition(block.position() + len(BOX), QTextCursor.MoveMode.KeepAnchor)
+            cursor.insertText(BOX if block.text().startswith(TICKED) else TICKED)
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        over = self._box_at(event.position().toPoint())
+        self.viewport().setCursor(Qt.CursorShape.PointingHandCursor if over
+                                  else Qt.CursorShape.IBeamCursor)
+        super().mouseMoveEvent(event)
+
+    def keyPressEvent(self, event):
+        cursor = self.textCursor()
+        block = cursor.block()
+        in_block = cursor.position() - block.position()
+        on_item = (is_item(block.text()) and not cursor.hasSelection()
+                   and in_block >= len(BOX))
+        key = event.key()
+        plain = not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier
+        if on_item and plain and key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if block.text()[len(BOX):].strip():
+                cursor.insertText("\n" + BOX)
+            else:
+                # Enter on an empty item ends the list.
+                self._remove_box(block)
+            self.ensureCursorVisible()
+            return
+        if on_item and plain and key == Qt.Key.Key_Backspace and in_block == len(BOX):
+            self._remove_box(block)
+            return
+        super().keyPressEvent(event)
+
+    def _remove_box(self, block):
+        cursor = QTextCursor(block)
+        cursor.setPosition(block.position() + len(BOX), QTextCursor.MoveMode.KeepAnchor)
+        cursor.removeSelectedText()
+
+    def selected_blocks(self):
+        cursor = self.textCursor()
+        block = self.document().findBlock(cursor.selectionStart())
+        last = self.document().findBlock(cursor.selectionEnd())
+        blocks = [block]
+        while block != last:
+            block = block.next()
+            blocks.append(block)
+        return blocks
+
+    def toggle_checklist(self):
+        blocks = self.selected_blocks()
+        lines = [b for b in blocks if b.text().strip()] or blocks
+        make = not all(is_item(b.text()) for b in lines)
+        cursor = self.textCursor()
+        cursor.beginEditBlock()
+        for block in lines:
+            if make and not is_item(block.text()):
+                QTextCursor(block).insertText(BOX)
+            elif not make:
+                self._remove_box(block)
+        cursor.endEditBlock()
+        self.setFocus()
+
+    def has_ticked(self):
+        return any(line.startswith(TICKED) for line in self.toPlainText().split("\n"))
+
+    def remove_ticked(self):
+        cursor = self.textCursor()
+        cursor.beginEditBlock()
+        block = self.document().lastBlock()
+        while block.isValid():
+            previous = block.previous()
+            if block.text().startswith(TICKED):
+                line = QTextCursor(block)
+                line.select(QTextCursor.SelectionType.BlockUnderCursor)
+                if not previous.isValid():
+                    # First line: take the line break after it instead.
+                    line.movePosition(QTextCursor.MoveOperation.NextBlock,
+                                      QTextCursor.MoveMode.KeepAnchor)
+                line.removeSelectedText()
+            block = previous
+        cursor.endEditBlock()
+
+
 class Note(QWidget):
     def __init__(self, manager, data):
         super().__init__()
@@ -762,6 +888,7 @@ class Note(QWidget):
             menu.addAction(swatch(hex_colour), name, lambda n=name: self.set_colour(n))
         self.colour_btn.setMenu(menu)
         self.colour_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        list_btn = self._button("\u2611", "Checklist (Ctrl+L)", lambda: self.editor.toggle_checklist())
         menu_btn = self._button("\u2630", "Menu")
         menu_btn.setMenu(manager.build_menu(self))
         menu_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -779,6 +906,7 @@ class Note(QWidget):
         bar.setSpacing(0)
         bar.addWidget(new_btn)
         bar.addWidget(self.colour_btn)
+        bar.addWidget(list_btn)
         bar.addWidget(menu_btn)
         bar.addStretch(1)
         bar.addWidget(self.pin_btn)
@@ -807,8 +935,7 @@ class Note(QWidget):
         self.cancel_action.triggered.connect(self._cancel_delete)
         self.addAction(self.cancel_action)
 
-        self.editor = QTextEdit(self)
-        self.editor.setAcceptRichText(False)
+        self.editor = NoteEditor(self)
         self.editor.setFrameStyle(0)
         self.editor.setPlaceholderText("Type a note…")
         self.editor.setPlainText(str(data.get("text", "")))
@@ -834,7 +961,8 @@ class Note(QWidget):
         new_action.setShortcut("Ctrl+N")
         new_action.triggered.connect(lambda: manager.new_note(self))
         self.addAction(new_action)
-        for keys, slot in (("Ctrl+H", manager.hide_all), ("Ctrl+Q", manager.quit)):
+        for keys, slot in (("Ctrl+H", manager.hide_all), ("Ctrl+Q", manager.quit),
+                           ("Ctrl+L", self.editor.toggle_checklist)):
             action = QAction(self)
             action.setShortcut(keys)
             action.triggered.connect(slot)
@@ -911,6 +1039,13 @@ class Note(QWidget):
 
     def _editor_menu(self, pos):
         menu = self.editor.createStandardContextMenu()
+        menu.addSeparator()
+        lines = [b for b in self.editor.selected_blocks() if b.text().strip()]
+        undo = lines and all(is_item(b.text()) for b in lines)
+        menu.addAction("Remove Checklist" if undo else "Make Checklist\tCtrl+L",
+                       self.editor.toggle_checklist)
+        if self.editor.has_ticked():
+            menu.addAction("Remove Ticked Items", self.editor.remove_ticked)
         if self.editor.textCursor().hasSelection():
             menu.addSeparator()
             move = menu.addMenu("Move Selection to")

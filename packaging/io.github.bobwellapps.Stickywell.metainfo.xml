@@ -12,6 +12,8 @@
     </p>
     <ul>
       <li>Add as many notes as you like, in six colours</li>
+      <li>Checklists: tick items off as you go</li>
+      <li>Move selected text to another note or a new one</li>
       <li>Drag notes anywhere on any monitor, resize them, and keep any note on top</li>
       <li>Everything saves automatically as you type and comes back where you left it</li>
       <li>Hide and show all notes with one click from the tray icon</li>
@@ -30,11 +32,29 @@
   <screenshots>
     <screenshot type="default">
       <caption>Sticky notes on the desktop</caption>
-      <image>https://raw.githubusercontent.com/bobwellapps/Stickywell/main/docs/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/bobwellapps/Stickywell/main/docs/images/screenshot-notes.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Checklists</caption>
+      <image>https://raw.githubusercontent.com/bobwellapps/Stickywell/main/docs/images/screenshot-checklists.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The note menu</caption>
+      <image>https://raw.githubusercontent.com/bobwellapps/Stickywell/main/docs/images/screenshot-menu.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.4" date="2026-12-19">
+      <description>
+        <p>Checklists: tick items off, and clear the ticked ones away.</p>
+      </description>
+    </release>
+    <release version="1.3" date="2026-12-19">
+      <description>
+        <p>Move selected text to another note or a new one.</p>
+      </description>
+    </release>
     <release version="1.2" date="2026-11-22">
       <description>
         <p>Clear All Notes with Undo, safer notes during Snap Store updates, and clearer messages.</p>

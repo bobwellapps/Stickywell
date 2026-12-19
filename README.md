@@ -1,93 +1,85 @@
+<p align="center"><img src="docs/images/banner.png" alt="Stickywell" width="100%"></p>
+
 # Stickywell
 
-Simple sticky notes for the Linux desktop.
+**Simple sticky notes for the Linux desktop**: quick coloured notes for reminders, to-do
+lists and anything else you want to keep in sight. Type a note, drag it where you want it,
+and it will still be there next time.
 
-![Stickywell notes on a desktop](docs/screenshot.png)
+[![Get it from the Snap Store](https://snapcraft.io/static/images/badges/en/snap-store-black.svg)](https://snapcraft.io/stickywell)
 
-Stickywell puts coloured sticky notes on your desktop and keeps out of the way.
-Type a note, drag it where you want it, and it will still be there next time.
-
-## Features
-
-- As many notes as you like, in six colours
-- Drag notes anywhere, resize them, and keep any note on top
-- Move selected text from one note to another or move to a new note
-- Everything is saved automatically and comes back where you left it, on either monitor
-- Hide and show all notes with one click from the tray icon
-- Optional tray icon and taskbar icon, so it can run quietly in the background with nothing showing
-- Run at startup
-- Import and export your notes as a backup file or as plain text
-- Menus follow your desktop theme: your colour scheme on KDE Plasma, light or dark and
-  your accent colour on GNOME
+<p align="center">
+<img width="32%" alt="Notes on the desktop" src="docs/images/screenshot-notes.png" />
+<img width="32%" alt="Checklists" src="docs/images/screenshot-checklists.png" />
+<img width="32%" alt="The note menu" src="docs/images/screenshot-menu.png" />
+</p>
 
 ## Install
 
-**Snap Store**
+**Snap Store** (recommended: updates itself)
 
 ```
 sudo snap install stickywell
 ```
 
-**AppImage**
+The Snap Store can't update Stickywell while it's open, and hiding your notes doesn't close
+it. To update straight away, choose **Quit Stickywell** from the `☰` menu first.
 
-Download `Stickywell-x.y-x86_64.AppImage` from the
-[Releases page](https://github.com/bobwellapps/Stickywell/releases), make it
-executable and run it. Nothing else needs installing. It runs on Ubuntu 22.04 and
-newer, and other Linux systems of the same age or newer.
-
-```
-chmod +x Stickywell-*-x86_64.AppImage
-./Stickywell-*-x86_64.AppImage
-```
-
-**From source**
-
-Stickywell is a single Python file and needs only PyQt6.
+**AppImage**: download `Stickywell-x86_64.AppImage` from the
+[Releases](https://github.com/bobwellapps/Stickywell/releases) page, then:
 
 ```
-sudo apt install python3-pyqt6
+chmod +x Stickywell-x86_64.AppImage
+./Stickywell-x86_64.AppImage
+```
+
+It needs a 64-bit distro from about 2022 or newer (glibc 2.35+). If it won't start, install
+FUSE (`sudo apt install libfuse2`). To add it to your menu, use Gear Lever or AppImageLauncher.
+
+**From source** (Python 3.10+):
+
+```
+pip install PyQt6
 python3 stickywell.py
 ```
 
-Keep `stickywell.png` next to `stickywell.py` so the app picks up its icon. A sample
-menu entry is in `packaging/stickywell.desktop`.
+## Features
 
-## Using it
+**Notes**
+- As many notes as you like, in six colours.
+- Drag notes anywhere on either monitor, resize them, and keep any note on top.
+- Everything saves as you type and comes back where you left it.
+- Select some text and move it to another note or a new one.
 
-| To do this | Do this |
-| --- | --- |
-| Add a note | Click `+` on any note, or press Ctrl+N |
-| Change a note's colour | Click the colour square |
-| Keep a note above other windows | Click the pin |
-| Move text to another note | Select it, right-click, then Move Selection to, and pick a note (or New Note) |
-| Delete a note | Click `✕`, then Delete |
-| Delete all notes | `☰` menu → Clear All Notes… (asks first and saves a backup copy) |
-| Get cleared notes back | Undo, straight after clearing, or `☰` menu → Restore Cleared Notes |
-| Hide or show all notes | Click the tray icon, or press Ctrl+H to hide |
-| Everything else (import, export, startup, icons, quit) | The `☰` menu on any note, or right-click the tray icon |
+**Checklists**
+- Click `☑` (or press Ctrl+L) to start a checklist, and Enter for each new item.
+- Click a box to tick an item off; it's greyed and crossed out.
+- Remove Ticked Items (right-click in a note) clears away what's done.
 
-If you turn off both the tray icon and the application icon, start Stickywell again
-from your application menu to bring hidden notes back.
+**Stays out of the way**
+- Hide and show all notes with one click on the tray icon.
+- The tray icon and the taskbar icon are both optional, so it can run with nothing showing.
+- Run at startup.
 
-Notes are stored in `~/.local/share/stickywell/notes.json` (for the snap,
-`~/snap/stickywell/common/notes.json`). Clear All Notes saves a backup copy next to it,
-`notes-before-clear.json`, which stays until the next time you clear all notes.
+**Your notes are safe**
+- Import and export your notes as a backup file or as plain text.
+- Clear All Notes asks first, keeps a backup copy, and can be undone.
 
-## Good to know
+**Fits your desktop**
+- Menus follow your desktop theme: your colour scheme on KDE Plasma, light or dark and your
+  accent colour on GNOME.
 
-**Updating the snap.** The Snap Store can't update Stickywell while it's open, and
-hiding your notes doesn't close it: it stays open until you choose *Quit Stickywell*
-from the `☰` menu (or press Ctrl+Q). To update, quit Stickywell, let the update finish,
-then start it again. If it stays open, the update is installed anyway within two weeks
-and takes effect the next time Stickywell starts. Your notes are safe either way.
+## Reporting problems
 
-Stickywell runs through XWayland on Wayland desktops. Native Wayland does not let an
-app choose where its windows go or keep them on top, and sticky notes need both.
+Please open an [issue](https://github.com/bobwellapps/Stickywell/issues). Say what you did,
+what happened, and whether you use the snap or the AppImage.
 
 ## Licence
 
-Stickywell is free software under the
-[GNU General Public License, version 3 or later](LICENSE).
+Copyright (C) 2026 bobwellapps
 
-The Stickywell name and icon are not covered by that licence and may not be used for
-other projects or forks. See [TRADEMARKS.md](TRADEMARKS.md).
+Stickywell is free software, released under the GNU General Public License, version 3 or
+(at your option) any later version (GPL-3.0-or-later). See [LICENSE](LICENSE) for the full text.
+
+The **Stickywell name and icon** are not covered by the licence and may not be used for other
+projects, including modified versions (forks). See [TRADEMARKS.md](TRADEMARKS.md).
