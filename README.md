@@ -9,9 +9,10 @@ and it will still be there next time.
 [![Get it from the Snap Store](https://snapcraft.io/static/images/badges/en/snap-store-black.svg)](https://snapcraft.io/stickywell)
 
 <p align="center">
+<img width="32%" alt="stickywelscreenshotl" src="https://github.com/user-attachments/assets/193cd994-cd32-4008-9e54-62285f087446" />
 <img width="32%" alt="Notes on the desktop" src="docs/images/screenshot-notes.png" />
 <img width="32%" alt="Checklists" src="docs/images/screenshot-checklists.png" />
-<img width="32%" alt="The note menu" src="docs/images/screenshot-menu.png" />
+
 </p>
 
 ## Install
